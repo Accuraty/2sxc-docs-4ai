@@ -1,0 +1,104 @@
+{
+  // Open with: code 2sxc-docs-4ai.code-workspace
+  // Build: Ctrl+Shift+B. Other tasks: Terminal > Run Task...
+  "folders": [
+    { "name": "2sxc-docs-4ai", "path": "." },
+    { "name": "Docs output (generated)", "path": "out/2sxc-docs" },
+    { "name": "Upstream source (cache, read-only)", "path": ".cache/2sxc-docs/docs-src/pages" }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/bin": true, "**/obj": true,
+      "**/node_modules": true, "**/.wrangler": true
+    },
+    // Search the tool by default, not the 1000+ generated or upstream files (use the folder filter to include them).
+    "search.exclude": {
+      "**/.cache": true, "**/out": true, "**/node_modules": true, "**/.wrangler": true
+    },
+    "files.watcherExclude": { "**/.cache/**": true, "**/node_modules/**": true },
+    "files.readonlyInclude": { "**/.cache/**": true, "**/out/**": true },
+    "files.associations": { "*.jsonc": "jsonc", "prune-rules.json": "jsonc" },
+    "editor.rulers": [140],
+    "markdown.validate.enabled": true
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-dotnettools.csdevkit",
+      "ms-dotnettools.csharp",
+      "davidanson.vscode-markdownlint"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Docs: build (fetch latest)",
+        "type": "shell",
+        "command": "dotnet run build-docs.cs",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}" },
+        "group": { "kind": "build", "isDefault": true },
+        "problemMatcher": "$msCompile"
+      },
+      {
+        "label": "Docs: build (offline, cached source)",
+        "type": "shell",
+        "command": "dotnet run build-docs.cs -- --no-fetch",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}" },
+        "group": "build",
+        "problemMatcher": "$msCompile"
+      },
+      {
+        "label": "Docs: dump one page (before/after cleaning)",
+        "type": "shell",
+        "command": "dotnet run build-docs.cs -- --no-fetch --dump ${input:pagePath}",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "Docs: open build report",
+        "type": "shell",
+        "command": "code out/2sxc-docs.build-report.md",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "Deploy: install (npm)",
+        "type": "shell",
+        "command": "npm install",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}/deploy" },
+        "problemMatcher": []
+      },
+      {
+        "label": "Deploy: local preview (wrangler dev)",
+        "type": "shell",
+        "command": "npm run dev",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}/deploy" },
+        "isBackground": true,
+        "problemMatcher": []
+      },
+      {
+        "label": "Deploy: dry run",
+        "type": "shell",
+        "command": "npm run deploy:dry",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}/deploy" },
+        "problemMatcher": []
+      },
+      {
+        "label": "Deploy: to Cloudflare",
+        "type": "shell",
+        "command": "npm run deploy",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}/deploy" },
+        "dependsOn": "Docs: build (fetch latest)",
+        "problemMatcher": []
+      }
+    ],
+    "inputs": [
+      {
+        "id": "pagePath",
+        "type": "promptString",
+        "description": "Page path relative to docs-src/pages",
+        "default": "net-code/razor/index.md"
+      }
+    ]
+  }
+}

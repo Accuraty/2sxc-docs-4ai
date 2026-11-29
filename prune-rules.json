@@ -1,0 +1,132 @@
+{
+  // All regexes are .NET regex, case-insensitive. Paths use forward slashes.
+  "repo": "https://github.com/2sic/2sxc-docs.git",
+  "branch": "main",
+  "sourceDir": ".cache/2sxc-docs",
+  "outputDir": "out/2sxc-docs",
+  "sparsePaths": [ "docs-src", "docs/api" ],
+
+  // "Introduced in v16.01" style notes below this version are removed (v20+ notes are kept).
+  "dropVersionNotesBelow": 20,
+
+  "guides": {
+    "root": "docs-src/pages",       // guide pages (DocFX markdown)
+    "tildeRoot": "docs-src",        // what "~/" means inside [!include] paths
+
+    // Pages (path relative to root) that are skipped entirely.
+    "excludePaths": [
+      "^abyss/contribute/",          // contributing to 2sxc / docs itself
+      "^abyss/contribute\\.md$",
+      "(^|/)obsolete(/|$)",
+      "(^|/)pre-v1[0-9](/|$)",
+      "^net-code/api-dynamic/",      // the old Dynamic API overview
+      "^abyss/releases/history/changes-(all|breaking)\\.md$",  // duplicates of the per-version pages
+      "^abyss/db/",                  // SQL maintenance scripts
+      "^abyss/data-formats/",        // internal export/JSON file formats
+      "(^|/)toc\\.md$"
+    ],
+
+    // A folder version group (?<v>) below minVersion is skipped.
+    "versionedPaths": [
+      { "pattern": "^abyss/releases/history/v(?<v>\\d+)(/|$)", "minVersion": 20 },
+      { "pattern": "^abyss/dev-env-changes/(?<v>\\d+)\\.", "minVersion": 20 }
+    ],
+
+    // These pages keep their legacy code samples (they show old vs new on purpose).
+    "preserveLegacyCodePaths": [ "^net-code/api-compare/", "^abyss/releases/history/" ],
+
+    // Whole sections (heading through to the next heading of the same or higher level).
+    "dropSectionHeadings": [
+      "^History\\b",
+      "^History of\\b",
+      "^Shortlink",
+      "^Discuss",
+      "^(Older|Previous|Legacy|Obsolete|Deprecated)\\b",
+      "\\b(obsolete|deprecated)\\b",
+      "\\b(before|pre|prior to|until)[ -]v?1?[0-9]\\b",
+      "\\bv?1[0-6](\\.\\d+)?\\b.*\\b(and older|or older|legacy)\\b",
+      "^Dynamic (Code|Razor|API)\\b"
+    ],
+
+    // Single lines removed outside code.
+    "dropLines": [
+      "^\\s*Shortlink:",
+      "^\\s*\\[!(div|video|INCLUDE-IMAGE)[^\\]]*\\]",
+      "^\\s*<style\\b.*</style>\\s*$"
+    ],
+
+    // [!include["Title"](path)] whose title matches is removed instead of inlined.
+    "dropIncludeTitles": [ "^history$", "^_?contributors-only" ],
+
+    // A fenced code block matching any of these is removed (outside preserveLegacyCodePaths).
+    "legacyCodePatterns": [
+      "\\b(Razor|Code|Api)1[24]\\b",
+      "Custom\\.Dnn\\.",
+      "ToSic\\.SexyContent",
+      "\\bSexyContent\\b",
+      "\\bAsDynamic\\(",
+      "\\bAsList\\(",
+      "\\bDnn\\.Razor",
+      "\\bSxcApiController\\b",
+      "\\bDnnApiController\\b",
+      "@Content\\.[A-Z]",
+      "@Dnn\\.",
+      "\\bdynamic\\s+\\w+\\s*=",
+      "\\bCreateSource<"
+    ],
+
+    // Page-level drop: legacy hits >= threshold AND zero modern hits.
+    "legacyPagePatterns": [
+      "\\b(Razor|Code|Api)1[24]\\b", "\\bAsDynamic\\(", "\\bAsList\\(", "SexyContent",
+      "\\bDynamicEntity\\b", "IDynamicEntity", "@Content\\.[A-Z]", "\\bDnn\\.Razor"
+    ],
+    "modernPagePatterns": [
+      "RazorTyped", "CodeTyped", "ApiTyped", "ITypedItem", "MyItem", "MyModel", "\\bKit\\.",
+      "AppCode", "CustomItem", "CustomModel", "\\bAs<", "AsItem", "AsItems", "ITypedModel"
+    ],
+    "dropPageLegacyThreshold": 6,
+
+    // Pages with less body text than this after pruning are dropped.
+    "minBodyChars": 60
+  },
+
+  // core.md: a small always-loadable cheat sheet (member signatures + one-line summaries) of these API types.
+  // Keep it to ~3-5k tokens: every type added here costs tokens in every session that loads it.
+  "core": {
+    "file": "core.md",
+    "maxSummaryChars": 70,
+    "types": [
+      "Custom.Hybrid.RazorTyped",
+      "ToSic.Sxc.Data.ITypedItem",
+      "ToSic.Sxc.Data.ITyped",
+      "ToSic.Sxc.Code.ITypedModel",
+      "ToSic.Sxc.Services.ServiceKit16"
+    ]
+  },
+
+  "api": {
+    "sets": [
+      { "name": "dotnet", "htmlDir": "docs/api/dot-net", "outDir": "api/dotnet" },
+      { "name": "js",     "htmlDir": "docs/api/js",      "outDir": "api/js" }
+    ],
+    // A type whose declaration has one of these attributes is dropped.
+    "dropTypeAttributes": [ "Obsolete", "PrivateApi", "InternalApi_DoNotUse" ],
+    // A member whose signature has one of these is dropped.
+    "dropMemberAttributes": [ "Obsolete", "PrivateApi", "InternalApi_DoNotUse" ],
+    // Marked "(WIP)" in the output.
+    "wipAttributes": [ "WorkInProgressApi" ],
+    // Type uids (or namespaces) matching these are dropped.
+    "excludeTypes": [
+      "^Custom\\.Dnn(\\.|$)",
+      "^Custom\\.Hybrid\\.(Api|Code|Razor)1[24]$",
+      "^ToSic\\.Sxc\\.Dnn\\.(ApiController|DynamicCode|Factory|RazorComponent)$",
+      "^ToSic\\.Sxc\\.Dnn\\.Code\\.IDnnDynamicCode$",
+      "(?<!^ToSic)\\.Sys(\\.|$)",
+      "\\.IDynamic",
+      "DynamicEntity",
+      "^ToSic\\.Sxc\\.Code\\.IDynamicCode",
+      "Deprecated"                     // e.g. JS ZzzSxcWebApiDeprecated
+    ],
+    "includeExtensionMethods": true
+  }
+}

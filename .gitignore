@@ -1,0 +1,7 @@
+.cache/
+bin/
+obj/
+
+# Generated docs are derived from 2sic/2sxc-docs, which has no published license.
+# Build them locally; don't redistribute them in this public repo.
+out/

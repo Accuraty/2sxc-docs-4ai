@@ -1,0 +1,2 @@
+# Keep LF everywhere (the #! line in build-docs.cs needs it on macOS/Linux).
+* text=auto eol=lf

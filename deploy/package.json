@@ -1,0 +1,19 @@
+{
+  "name": "2sxc-docs-4ai-deploy",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional: serve the generated 2sxc-docs-4ai output from a Cloudflare Worker.",
+  "scripts": {
+    "deploy": "node deploy.mjs",
+    "deploy:dry": "node deploy.mjs --dry-run",
+    "dev": "wrangler dev",
+    "whoami": "node deploy.mjs --whoami"
+  },
+  "dependencies": {
+    "marked": "18.2.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.166.0"
+  }
+}

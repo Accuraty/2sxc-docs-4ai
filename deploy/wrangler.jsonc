@@ -1,0 +1,20 @@
+// Cloudflare Worker for the generated docs. Account-specific settings (domain, worker name,
+// account, token) are NOT here: they come from deploy/.env, see deploy/README.md.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "2sxc-docs-4ai",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "../out/2sxc-docs",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "SITE_TITLE": "2sxc docs (AI edition)",
+    // Keep search engines from indexing a copy of the official docs.
+    "NOINDEX": "true"
+  },
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}
