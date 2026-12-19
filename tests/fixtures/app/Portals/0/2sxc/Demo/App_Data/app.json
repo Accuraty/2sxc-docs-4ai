@@ -1,0 +1,8 @@
+{
+  // JSONC, like real app.json files
+  "export": { "exclude": [ ".git/", "node_modules/" ] },
+  "editions": {
+    "": { "description": "default" },
+    "staging": { "description": "staging edition", },
+  }
+}

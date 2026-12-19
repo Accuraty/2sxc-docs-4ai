@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<SexyContent FileVersion="07.00.00" MinimumRequiredVersion="07.04.02" ModuleVersion="21.07.00" ExportDate="2026-12-01T10:30:00.0000000-06:00">
+  <Header>
+    <Language Default="en-us" />
+    <Dimensions />
+  </Header>
+  <AttributeSets>
+    <AttributeSet StaticName="App-Settings" Name="App-Settings" Scope="System.App" AlwaysShareConfiguration="false">
+      <Attributes />
+    </AttributeSet>
+    <AttributeSet StaticName="11111111-1111-1111-1111-111111111111" Name="Book" Scope="Default" AlwaysShareConfiguration="false">
+      <Attributes>
+        <Attribute StaticName="Title" Type="String" IsTitle="true">
+          <Entity TargetType="2" AssignmentObjectType="EAV Field Properties" AttributeSetStaticName="@All" AttributeSetName="@All" EntityGUID="a0000000-0000-0000-0000-000000000001" Json="True" KeyNumber="1">
+            <Value Key="InputType" Value="string-default" Type="String" />
+          </Entity>
+        </Attribute>
+        <Attribute StaticName="MainGroup" Type="Empty" IsTitle="false" />
+        <Attribute StaticName="Genre" Type="String" IsTitle="false">
+          <Entity TargetType="2" AssignmentObjectType="EAV Field Properties" AttributeSetStaticName="@All" AttributeSetName="@All" EntityGUID="a0000000-0000-0000-0000-000000000002" Json="True" KeyNumber="1">
+            <Value Key="InputType" Value="string-dropdown" Type="String" />
+          </Entity>
+          <Entity TargetType="2" AssignmentObjectType="EAV Field Properties" AttributeSetStaticName="@string-dropdown" AttributeSetName="@string-dropdown" EntityGUID="a0000000-0000-0000-0000-000000000003" Json="True" KeyNumber="1">
+            <Value Key="DropdownValues" Value="scifi:Science fiction&#xA;crime:Crime&#xA;scifi:Duplicate&#xA;poetry" Type="String" />
+          </Entity>
+        </Attribute>
+        <Attribute StaticName="Cover" Type="Hyperlink" IsTitle="false" />
+        <Attribute StaticName="Pages" Type="Number" IsTitle="false" />
+        <Attribute StaticName="Isbn" Type="String" IsTitle="false" />
+      </Attributes>
+    </AttributeSet>
+    <AttributeSet StaticName="22222222-2222-2222-2222-222222222222" Name="Shelf Note" Scope="Default" AlwaysShareConfiguration="false">
+      <Attributes>
+        <Attribute StaticName="Text" Type="String" IsTitle="true" />
+      </Attributes>
+    </AttributeSet>
+  </AttributeSets>
+  <Entities>
+    <Entity TargetType="1" AssignmentObjectType="Default" AttributeSetStaticName="11111111-1111-1111-1111-111111111111" AttributeSetName="Book" EntityGUID="b0000000-0000-0000-0000-000000000001" Json="True">
+      <Value Key="Title" Value="Sample book one" Type="String" />
+    </Entity>
+    <Entity TargetType="1" AssignmentObjectType="Default" AttributeSetStaticName="11111111-1111-1111-1111-111111111111" AttributeSetName="Book" EntityGUID="b0000000-0000-0000-0000-000000000002" Json="True">
+      <Value Key="Title" Value="Sample book two" Type="String" />
+    </Entity>
+    <Entity TargetType="1" AssignmentObjectType="Default" AttributeSetStaticName="2SexyContent-Template" AttributeSetName="2SexyContent-Template" EntityGUID="c0000000-0000-0000-0000-000000000001" Json="True">
+      <Value Key="Name" Value="Book List" Type="String" />
+      <Value Key="Path" Value="Books.cshtml" Type="String" />
+      <Value Key="ContentTypeStaticName" Value="11111111-1111-1111-1111-111111111111" Type="String" />
+      <Value Key="IsHidden" Value="False" Type="Boolean" />
+      <Value Key="UseForList" Value="True" Type="Boolean" />
+    </Entity>
+    <Entity TargetType="1" AssignmentObjectType="Default" AttributeSetStaticName="2SexyContent-Template" AttributeSetName="2SexyContent-Template" EntityGUID="c0000000-0000-0000-0000-000000000002" Json="True">
+      <Value Key="Name" Value="Old Admin" Type="String" />
+      <Value Key="Path" Value="bs5/Admin.cshtml" Type="String" />
+      <Value Key="ContentTypeStaticName" Value="99999999-9999-9999-9999-999999999999" Type="String" />
+      <Value Key="IsHidden" Value="True" Type="Boolean" />
+      <Value Key="UseForList" Value="False" Type="Boolean" />
+    </Entity>
+    <Entity TargetType="1" AssignmentObjectType="Default" AttributeSetStaticName="DataPipeline" AttributeSetName="DataPipeline" EntityGUID="d0000000-0000-0000-0000-000000000001" Json="True">
+      <Value Key="Name" Value="Top Books" Type="String" />
+    </Entity>
+  </Entities>
+</SexyContent>

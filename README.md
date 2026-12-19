@@ -1,10 +1,10 @@
 # 2sxc-docs-4ai
 
-**Version 0.9.0** · [Usage guide](README-USAGE.md) · [Release notes](RELEASE-NOTES.md) · [MIT License](LICENSE) · Hosted copy: <https://2sxc-docs.accu4.ai>
+**Version 0.9.1** · [Usage guide](README-USAGE.md) · [Release notes](RELEASE-NOTES.md) · [MIT License](LICENSE) · Hosted copy: <https://2sxc-docs.accu4.ai>
 
 Builds a pruned Markdown copy of the [2sxc docs](https://github.com/2sic/2sxc-docs) that AI agents can use cheaply. It keeps the 2sxc v20+ guides and the C#/JS API reference, and drops legacy content. Re-run it whenever the upstream docs change.
 
-> **New here?** Follow **[README-USAGE.md](README-USAGE.md)**. It has six steps, from cloning to Claude Code reading the docs in every project.
+> **New here?** Follow **[README-USAGE.md](README-USAGE.md)**. It has six steps, from cloning to Claude Code and Codex reading the docs in every project, plus what happens the first time an agent works on one of your 2sxc apps.
 
 ## What's in this repo
 
@@ -12,10 +12,13 @@ Builds a pruned Markdown copy of the [2sxc docs](https://github.com/2sic/2sxc-do
 | --- | --- |
 | [build-docs.cs](build-docs.cs) | The tool: a single-file .NET 10 C# app (`dotnet run build-docs.cs`) |
 | [prune-rules.json](prune-rules.json) | All pruning rules and the cheat-sheet type list. Edit this, not the code. |
-| [README-USAGE.md](README-USAGE.md) | Step by step: connect the docs to Claude Code and other agents, keep them current |
-| [skill/2sxc-docs/SKILL.md](skill/2sxc-docs/SKILL.md) | Claude Code skill template (installed in usage Step 5) |
+| [README-USAGE.md](README-USAGE.md) | Step by step: connect the docs to Claude Code, Codex and other agents, keep them current, start work on an app |
+| [install-skill.cs](install-skill.cs) | Installs the skill for Claude Code and Codex with your paths (`dotnet run install-skill.cs`) |
+| [app-summary.cs](app-summary.cs) | Summarizes one 2sxc app's `App_Data` + `AppCode` into `.ai/2sxc/<app>.md` for agents |
+| [skill/2sxc-docs/](skill/2sxc-docs/) | The agent skill template: [SKILL.md](skill/2sxc-docs/SKILL.md) and the app refresh checklist in [references/first-use.md](skill/2sxc-docs/references/first-use.md) |
+| [tests/](tests/) | End-to-end tests for the two scripts above (`dotnet run tests/run.cs`), with a made-up sample app |
 | [deploy/](deploy/) | Optional Cloudflare Workers hosting. Instructions in [deploy/README.md](deploy/README.md). |
-| [2sxc-docs-4ai.code-workspace](2sxc-docs-4ai.code-workspace) | VS Code workspace with build, dump, preview and deploy tasks |
+| [2sxc-docs-4ai.code-workspace](2sxc-docs-4ai.code-workspace) | VS Code workspace with build, dump, skill, app-summary, test, preview and deploy tasks |
 | [RELEASE-NOTES.md](RELEASE-NOTES.md) | Versions, changes, and the prompts this was built from |
 | [LICENSE](LICENSE) | MIT (the tool only; the docs content belongs to 2sic) |
 
@@ -29,7 +32,15 @@ dotnet run build-docs.cs -- --no-fetch   # rebuild from the cached source (tune 
 dotnet run build-docs.cs -- --no-fetch --dump net-code/razor/index.md   # show one page before/after cleaning
 ```
 
-You need the .NET 10 SDK and git. The first run makes a shallow, sparse clone into `.cache/2sxc-docs` (about 4s per build after that).
+You need the .NET 10 SDK and git. The first run makes a shallow, sparse clone into `.cache/2sxc-docs` (about 4s per build after that). Then install the skill with `dotnet run install-skill.cs` ([usage Step 5](README-USAGE.md#step-5-install-the-skill)).
+
+Other commands:
+
+```powershell
+dotnet run install-skill.cs                  # install/update the skill for Claude Code + Codex (-- --check, --uninstall, --agents)
+dotnet run app-summary.cs -- "<appFolder>"   # summarize one 2sxc app into <project>/.ai/2sxc/<app>.md (-- --check)
+dotnet run tests/run.cs                      # end-to-end tests for the two scripts above
+```
 
 > **Why the generated docs aren't in this repo:** the upstream 2sic/2sxc-docs repo has no published license, so this repo only ships the tool. Everyone builds their own copy locally. `out/` is git-ignored.
 
@@ -44,6 +55,7 @@ You need the .NET 10 SDK and git. The first run makes a shallow, sparse clone in
 | | `llms.txt`: the standard entry point for agents fetching over HTTP |
 | | `manifest.json` (tool version, source commit, rules hash, token estimates) |
 | | `out/2sxc-docs.build-report.md`: everything dropped, and why (kept outside the docs folder so agents don't grep it) |
+| A 2sxc app's `App_Data/app.xml`, `AppCode/**/*.Generated.cs`, `code-generator.log`, views (via `app-summary.cs`) | `<project>/.ai/2sxc/<app>.md` in *your* project: content types and fields, typed models, dropdown values, views, queries, base classes, hand-written `AppCode`. About 1–2k tokens, no content values. Committed with the project. |
 
 ## Pruning (all in `prune-rules.json`)
 
@@ -61,8 +73,9 @@ After a docs update, read the build report to tune the rules. Tip: if you put yo
 
 **[README-USAGE.md](README-USAGE.md)** has the full steps. In short:
 
-- **Claude Code:** allow read access to the output folder in `~/.claude/settings.json`, then install the skill. It reads `core.md` first and searches the rest only when needed, and it loads only for 2sxc tasks.
-- **Other agents (Codex, Copilot, Cursor):** add a few lines to the project's `AGENTS.md` that point at `core.md` and the docs folder.
+- **Claude Code and Codex** (also Codex threads in T3 Code): run `dotnet run install-skill.cs` to install the skill for both. For Claude Code, also add the read and `app-summary.cs` allow rules to `~/.claude/settings.json` ([Step 4](README-USAGE.md#step-4-let-claude-code-read-the-docs-and-check-app-summaries-without-asking)). The skill reads `core.md` first, searches the rest only when needed, and loads only for 2sxc tasks.
+- **Your app, not just 2sxc:** the first time an agent works on a 2sxc app, the skill runs `app-summary.cs`. If the app's `App_Data`/`AppCode` are missing or half-refreshed, it gives you the Admin UI refresh checklist. Otherwise it writes a 1–2k-token summary to `.ai/2sxc/<app>.md` (content types, typed models, views, base classes) and reads it. See [Starting work on a 2sxc app](README-USAGE.md#starting-work-on-a-2sxc-app).
+- **Agents without skills (Copilot, Cursor):** add a few lines to the project's `AGENTS.md` that point at `core.md`, the docs folder and the app summary.
 - **Over HTTP / cloud agents:** point agents at a hosted copy's `/llms.txt`. Accuraty runs one at <https://2sxc-docs.accu4.ai/llms.txt>.
 
 ## Optional: host it on Cloudflare Workers
@@ -71,7 +84,7 @@ After a docs update, read the build report to tune the rules. Tip: if you put yo
 
 ## Working in VS Code
 
-Open `2sxc-docs-4ai.code-workspace`. It shows three folders (the tool, the generated output, and the upstream source as read-only) and has tasks for build (`Ctrl+Shift+B`), offline build, page dump, build report, local preview, and deploy.
+Open `2sxc-docs-4ai.code-workspace`. It shows three folders (the tool, the generated output, and the upstream source as read-only) and has tasks for build (`Ctrl+Shift+B`), offline build, page dump, build report, skill install/check, app summary, tests, local preview, and deploy.
 
 ## Fork it and contribute
 
@@ -81,6 +94,7 @@ If you improve something that would help others, such as a better legacy rule, a
 
 - what changed and why
 - the build summary line (`Guides kept …, API types kept …, ~Tokens …`) before and after
+- for changes to `install-skill.cs` or `app-summary.cs`, a passing `dotnet run tests/run.cs` (and an updated golden file if the summary format changed: `-- --update`)
 - for rule changes, a few examples from the build report of pages or blocks that are now kept or dropped
 
 Bugs and ideas are welcome as [GitHub issues](https://github.com/Accuraty/2sxc-docs-4ai/issues).
@@ -88,5 +102,5 @@ Bugs and ideas are welcome as [GitHub issues](https://github.com/Accuraty/2sxc-d
 ## Credits
 
 - The documentation content is by [2sic](https://github.com/2sic) and the 2sxc community, from [2sic/2sxc-docs](https://github.com/2sic/2sxc-docs).
-- The first version was built with **Claude Opus 5.5** (Anthropic) in Claude Code. The prompt that started it is in the [release notes](RELEASE-NOTES.md#how-it-was-built).
+- Built with **Claude Opus 5.5** (Anthropic) in Claude Code. Version 0.9.1 was reviewed by **GPT 6.3 Astra** (OpenAI) in Codex. The prompts for each version are in the [release notes](RELEASE-NOTES.md).
 - Maintained by [Accuraty](https://github.com/Accuraty).
