@@ -1,6 +1,28 @@
 # Release notes
 
-This project uses [Semantic Versioning](https://semver.org). The version is set in `build-docs.cs` (`Tool.Version`) and written to each build's `manifest.json` and `INDEX.md`.
+This project uses [Semantic Versioning](https://semver.org). The version is set in `build-docs.cs` and `app-summary.cs` (`Tool.Version`) and written to each build's `manifest.json` and `INDEX.md`, and to each app summary.
+
+## 0.10.0 (2026-12-19)
+
+The skill now works in Codex as well as Claude Code, and it knows about *your* app, not only 2sxc in general ([#1](https://github.com/Accuraty/2sxc-docs-4ai/issues/1)).
+
+### Features
+
+- **`install-skill.cs`** installs the skill for Claude Code (`~/.claude/skills`) and Codex (`~/.codex/skills`, also used by T3 Code's Codex threads) from the one template, with your paths filled in. It's re-runnable and reports `created`/`updated`/`unchanged`. `--agents` also installs into `~/.agents/skills`; `--check` and `--uninstall` are there too. It replaces the copy-and-paste commands of usage Step 5.
+- **`app-summary.cs`** writes a compact summary of one 2sxc app to `<project>/.ai/2sxc/<app>.md`. It reads `App_Data/app.xml`, `app.json`, `AppCode/code-generator.log`, the generated models, base classes and views, and lists content types with their fields, the typed model for each, dropdown values, views, queries, extensions and hand-written `AppCode`. It never copies content values or the generator's user name. Output is deterministic. A real app of 6 content types and 2 MB of `app.xml` summarizes to about 1.5k tokens.
+  - `--check` reports `STATUS 0` (current), `10` (missing or out of date), `20` (`App_Data`/`AppCode` missing: refresh the app) or `21` (Save State came before Generate Code, or a generator never ran).
+  - It handles generator names of v19–v21 (`CSharpDataModelsGenerator` and `CSharpTypedDataModelsGenerator`), and the Web API generator, which doesn't write to the log.
+  - Two apps with the same folder name in one project (e.g. `Content` in two portals) get separate files.
+- **The skill** gained a "step 0" for working inside an app: run the check, act on the `STATUS` line, read the summary first, and never edit `*.Generated.cs`. The human-only refresh checklist (Data, Views and Web API Copilot "Generate Code", then App-State "Save State", then copy `App_Data` and `AppCode` down) is in `references/first-use.md`, loaded only when needed. Search instructions no longer assume `grep`.
+- [README-USAGE.md](README-USAGE.md): Step 5 is one command. Step 4 adds narrow Claude Code allow rules for the summary script only. There's a new section, "Starting work on a 2sxc app".
+- `tests/run.cs`: 29 end-to-end checks for both scripts, using a made-up sample app and a golden summary.
+- VS Code tasks: install/check the skill, summarize an app, run the tests.
+
+### Verified
+
+- Codex CLI 0.172: lists the skill. It ran the check, wrote and read the summary, and used the right model and property names. With `App_Data` missing, it stopped and gave the refresh checklist word for word.
+- Claude Code: the same flow with the narrow allow rules from Step 4. The rule blocks other `dotnet run` scripts.
+
 
 ## 0.9.0 (2026-11-29)
 

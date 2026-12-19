@@ -62,6 +62,35 @@
         "problemMatcher": []
       },
       {
+        "label": "Skill: install / update for Claude Code + Codex",
+        "type": "shell",
+        "command": "dotnet run install-skill.cs",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "Skill: check installed copies",
+        "type": "shell",
+        "command": "dotnet run install-skill.cs -- --check",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "App: summarize a 2sxc app",
+        "type": "shell",
+        "command": "dotnet run app-summary.cs -- \"${input:appFolder}\"",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "Tests: run",
+        "type": "shell",
+        "command": "dotnet run tests/run.cs",
+        "options": { "cwd": "${workspaceFolder:2sxc-docs-4ai}" },
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
         "label": "Deploy: install (npm)",
         "type": "shell",
         "command": "npm install",
@@ -98,6 +127,12 @@
         "type": "promptString",
         "description": "Page path relative to docs-src/pages",
         "default": "net-code/razor/index.md"
+      },
+      {
+        "id": "appFolder",
+        "type": "promptString",
+        "description": "Full path of the 2sxc app folder (the one with App_Data and AppCode)",
+        "default": "C:/src/MyProject/dnn/Portals/0/2sxc/MyApp"
       }
     ]
   }
