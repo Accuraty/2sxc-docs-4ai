@@ -31,7 +31,7 @@ Run this in the `2sxc-docs-4ai` folder and copy the result. The later steps call
 
 Example result: `C:/src/2sxc-docs-4ai/out/2sxc-docs`. On macOS/Linux, use `realpath out/2sxc-docs`.
 
-### Step 4: Let Claude Code read the docs without asking
+### Step 4: Let Claude Code read the docs and check app summaries without asking
 
 Open your **user** settings file, `~/.claude/settings.json` (on Windows: `C:\Users\<you>\.claude\settings.json`). Merge in this `permissions` block. Replace `C:/src/2sxc-docs-4ai` with the folder you cloned into (your docs path minus `/out/2sxc-docs`):
 
@@ -92,6 +92,8 @@ If it asks for permission, recheck the paths in Step 4. If it doesn't use the do
 
 To check Codex without opening an editor: `codex exec "List your skills related to 2sxc."` should name `2sxc-docs`.
 
+**Optional, to try the app check:** in a project that has a 2sxc app, ask "I'm starting work on the `<AppName>` app; which content types and model classes does it have?" The agent should run `app-summary.cs --check` and either write and read `.ai/2sxc/<AppName>.md` or give you the refresh checklist (see [Starting work on a 2sxc app](#starting-work-on-a-2sxc-app)). Claude Code shouldn't ask before running it if Step 4 is in place.
+
 ## Keep it current
 
 When 2sxc publishes doc changes (or once a week):
@@ -101,9 +103,24 @@ cd 2sxc-docs-4ai
 dotnet run build-docs.cs
 ```
 
-That's all. The path stays the same, so the settings and skill keep working. `out/2sxc-docs/manifest.json` shows which upstream commit you have. After pulling a new version of **this** repo, also run `dotnet run install-skill.cs`.
+That's all. The path stays the same, so the settings and skill keep working. `out/2sxc-docs/manifest.json` shows which upstream commit you have.
 
 In VS Code, open `2sxc-docs-4ai.code-workspace` and press `Ctrl+Shift+B` for the same thing.
+
+### Updating this tool
+
+When this repo gets a new version (see [RELEASE-NOTES.md](RELEASE-NOTES.md)):
+
+```powershell
+cd 2sxc-docs-4ai
+git pull
+dotnet run build-docs.cs
+dotnet run install-skill.cs
+```
+
+The last line updates the installed skill for Claude Code and Codex. Then start new agent sessions. Check the release notes for any new settings, such as the Step 4 rules added in 0.10.0.
+
+Coming from **0.9.0**, where you copied the skill by hand: `install-skill.cs` replaces that copy (it reports `updated`), adds Codex, and adds the `references/` file. Also add the two `dotnet run` rules from Step 4.
 
 ## Starting work on a 2sxc app
 
@@ -170,6 +187,18 @@ Then give the agent read access to that folder in its own settings.
 ### Cloud agents and other machines
 
 They can't see your local files. Use a hosted copy over HTTP: point them at `https://<host>/llms.txt` (Accuraty's copy is at <https://2sxc-docs.accu4.ai/llms.txt>). To host your own, see [deploy/README.md](deploy/README.md).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| The agent doesn't use the docs or the app check | Run `dotnet run install-skill.cs -- --check`. If it says `missing` or `out of date`, run it without `--check`. Start a new session and mention "2sxc". |
+| Claude Code asks before reading the docs or running `app-summary.cs` | Recheck the paths in Step 4. The `dotnet run` rules must match the skill's command exactly, quotes included; compare them with the `Run:` line in `~/.claude/skills/2sxc-docs/SKILL.md`. |
+| Codex says the check "failed" or exited with 1 | That's expected: Codex reports any non-zero exit that way. The agent acts on the printed `STATUS` line instead. |
+| `STATUS 20` although the folders are there | The app root must be the folder that holds `App_Data/app.xml` and `AppCode/` with `Data/*.Generated.cs`. Generated `.cs` files are often git-ignored, so a fresh clone has none; refresh and copy them down. |
+| `STATUS 21` although you refreshed in the right order | The log's timestamps are read as the server's local time. If that's wrong for your server, say "use what's there" (or run without `--check`); the summary records the warning. |
+| The summary seems wrong after a content-type change | Regenerate in the Admin UI and copy the folders down. The summary only reflects the local `App_Data` and `AppCode`. |
+| Two apps in one project have the same folder name | That's handled: the second gets `.ai/2sxc/<AppName>-<hash>.md`. The first line of each file names its app folder. |
 
 ## Which way should agents read the docs?
 
