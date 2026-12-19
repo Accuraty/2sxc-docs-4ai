@@ -194,7 +194,7 @@ They can't see your local files. Use a hosted copy over HTTP: point them at `htt
 | --- | --- |
 | The agent doesn't use the docs or the app check | Run `dotnet run install-skill.cs -- --check`. If it says `missing` or `out of date`, run it without `--check`. Start a new session and mention "2sxc". |
 | Claude Code asks before reading the docs or running `app-summary.cs` | Recheck the paths in Step 4. The `dotnet run` rules must match the skill's command exactly, quotes included; compare them with the `Run:` line in `~/.claude/skills/2sxc-docs/SKILL.md`. |
-| Codex says the check "failed" or exited with 1 | That's expected: Codex reports any non-zero exit that way. The agent acts on the printed `STATUS` line instead. |
+| Codex says the check "failed" or exited with 1 | Expected when the script printed `STATUS 10`, `20` or `21`: Codex reports any non-zero exit that way, and the agent acts on the `STATUS` line. If no `STATUS` line was printed, it's a real error (wrong app path, `dotnet` missing, build failure); read the error output. |
 | `STATUS 20` although the folders are there | The app root must be the folder that holds `App_Data/app.xml` and `AppCode/` with `Data/*.Generated.cs`. Generated `.cs` files are often git-ignored, so a fresh clone has none; refresh and copy them down. |
 | `STATUS 21` although you refreshed in the right order | The log's timestamps are read as the server's local time. If that's wrong for your server, say "use what's there" (or run without `--check`); the summary records the warning. |
 | The summary seems wrong after a content-type change | Regenerate in the Admin UI and copy the folders down. The summary only reflects the local `App_Data` and `AppCode`. |

@@ -34,7 +34,7 @@ The skill now works in Codex as well as Claude Code, and it knows about *your* a
 
 ### Known limitations
 
-- Oqtane apps haven't been tested. Any folder with `App_Data/app.xml` and `AppCode` works as an app root.
+- Oqtane apps haven't been tested. Any folder with `App_Data/app.xml` and `AppCode/` containing generated `Data/*.Generated.cs` models works as an app root; without those models the check reports `STATUS 20`.
 - `code-generator.log` times end in `Z` but appear to be server-local time, so they're read in the App-State export's offset. On a server that really logs UTC, `STATUS 21` can be a false alarm; say "use what's there".
 - The Web API generator writes no log line, so the script only checks that its generated file exists.
 - The refresh itself (Admin UI and copying the folders down) stays manual; only the human can do it.
