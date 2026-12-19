@@ -193,7 +193,7 @@ try
         Check("install refuses to overwrite a foreign skill folder", r.Code == 1 && r.Out.Contains("skipped (not this skill)") && File.ReadAllText(Path.Combine(other, "SKILL.md")).Contains("something-else"), r.Out);
         r = Run("install-skill.cs", "--target", a, "--check", "--uninstall");
         Check("--check with --uninstall is rejected and deletes nothing", r.Code == 2 && File.Exists(Path.Combine(a, "2sxc-docs", "SKILL.md")), r.Out);
-        foreach (var (name, body) in new[] { ("custom", "---\nname: 2sxc-docs-custom\n---\n"), ("body", "---\nname: other\n---\nname: 2sxc-docs\n") })
+        foreach (var (name, body) in new[] { ("custom", "---\nname: 2sxc-docs-custom\n---\n"), ("body", "---\nname: other\n---\nname: 2sxc-docs\n"), ("spaces", "---\nname: other\n---  \nname: 2sxc-docs\n---\n") })
         {
             var d = Path.Combine(temp, "skills-" + name, "2sxc-docs");
             Directory.CreateDirectory(d);
