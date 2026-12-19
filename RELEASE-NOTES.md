@@ -15,7 +15,7 @@ The skill now works in Codex as well as Claude Code, and it knows about *your* a
   - Two apps with the same folder name in one project (e.g. `Content` in two portals) get separate files.
 - **The skill** gained a "step 0" for working inside an app: run the check, act on the `STATUS` line, read the summary first, and never edit `*.Generated.cs`. The human-only refresh checklist (Data, Views and Web API Copilot "Generate Code", then App-State "Save State", then copy `App_Data` and `AppCode` down) is in `references/first-use.md`, loaded only when needed. Search instructions no longer assume `grep`.
 - [README-USAGE.md](README-USAGE.md): Step 5 is one command. Step 4 adds narrow Claude Code allow rules for the summary script only. There's a new section, "Starting work on a 2sxc app".
-- `tests/run.cs`: 33 end-to-end checks for both scripts, using a made-up sample app and a golden summary.
+- `tests/run.cs`: 35 end-to-end checks for both scripts, using a made-up sample app and a golden summary.
 - VS Code tasks: install/check the skill, summarize an app, run the tests.
 
 ### Verified

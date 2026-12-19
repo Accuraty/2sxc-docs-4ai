@@ -106,8 +106,11 @@ return problems == 0 ? 0 : 1;
 
 bool IsOurs(string dest)
 {
+    // Exact `name:` in the YAML front matter, so `2sxc-docs-custom` or a mention in the body doesn't count.
     var md = Path.Combine(dest, "SKILL.md");
-    return File.Exists(md) && File.ReadAllText(md).Contains($"name: {SkillName}");
+    if (!File.Exists(md)) return false;
+    var m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(md).ReplaceLineEndings("\n"), @"\A---\n(.*?)\n---\n", System.Text.RegularExpressions.RegexOptions.Singleline);
+    return m.Success && System.Text.RegularExpressions.Regex.IsMatch(m.Groups[1].Value, $@"(?m)^name:\s*{SkillName}\s*$");
 }
 
 static void Report(string dest, string state) => Console.WriteLine($"{state,-10} {dest.Replace('\\', '/')}");

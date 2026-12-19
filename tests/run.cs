@@ -193,6 +193,15 @@ try
         Check("install refuses to overwrite a foreign skill folder", r.Code == 1 && r.Out.Contains("skipped (not this skill)") && File.ReadAllText(Path.Combine(other, "SKILL.md")).Contains("something-else"), r.Out);
         r = Run("install-skill.cs", "--target", a, "--check", "--uninstall");
         Check("--check with --uninstall is rejected and deletes nothing", r.Code == 2 && File.Exists(Path.Combine(a, "2sxc-docs", "SKILL.md")), r.Out);
+        foreach (var (name, body) in new[] { ("custom", "---\nname: 2sxc-docs-custom\n---\n"), ("body", "---\nname: other\n---\nname: 2sxc-docs\n") })
+        {
+            var d = Path.Combine(temp, "skills-" + name, "2sxc-docs");
+            Directory.CreateDirectory(d);
+            File.WriteAllText(Path.Combine(d, "SKILL.md"), body);
+            File.WriteAllText(Path.Combine(d, "keep.md"), "theirs");
+            r = Run("install-skill.cs", "--target", Path.Combine(temp, "skills-" + name));
+            Check($"install leaves a look-alike skill alone ({name})", r.Code == 1 && File.Exists(Path.Combine(d, "keep.md")) && File.ReadAllText(Path.Combine(d, "SKILL.md")) == body, r.Out);
+        }
         // Uses read-only --check so a regression can't touch the real skill folders.
         r = Run("install-skill.cs", "--check", "--target");
         Check("trailing --target is rejected (no fallback to the real folders)", r.Code == 2, r.Out);
