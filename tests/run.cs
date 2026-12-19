@@ -97,6 +97,12 @@ try
         Run("app-summary.cs", Demo(p));
         Check("rewrite includes the new field", File.ReadAllText(SummaryPath(p)).Contains("Subtitle String? (not in model)"));
 
+        // Same text with a BOM is not byte-identical, so it is out of date.
+        File.WriteAllBytes(SummaryPath(p), [0xEF, 0xBB, 0xBF, .. File.ReadAllBytes(SummaryPath(p))]);
+        r = Run("app-summary.cs", Demo(p), "--check");
+        Check("BOM-prefixed summary: --check exits 10", r.Code == 10, r.Out);
+        Run("app-summary.cs", Demo(p));
+
         // A hand-edited summary counts as out of date.
         File.AppendAllText(SummaryPath(p), "hand edit\n");
         r = Run("app-summary.cs", Demo(p), "--check");
@@ -183,6 +189,13 @@ try
         var other = Path.Combine(temp, "skills-c", "2sxc-docs");
         Directory.CreateDirectory(other);
         File.WriteAllText(Path.Combine(other, "SKILL.md"), "---\nname: something-else\n---\n");
+        r = Run("install-skill.cs", "--target", a, "--target", Path.Combine(temp, "skills-c"));
+        Check("install refuses to overwrite a foreign skill folder", r.Code == 1 && r.Out.Contains("skipped (not this skill)") && File.ReadAllText(Path.Combine(other, "SKILL.md")).Contains("something-else"), r.Out);
+        r = Run("install-skill.cs", "--target", a, "--check", "--uninstall");
+        Check("--check with --uninstall is rejected and deletes nothing", r.Code == 2 && File.Exists(Path.Combine(a, "2sxc-docs", "SKILL.md")), r.Out);
+        // Uses read-only --check so a regression can't touch the real skill folders.
+        r = Run("install-skill.cs", "--check", "--target");
+        Check("trailing --target is rejected (no fallback to the real folders)", r.Code == 2, r.Out);
         r = Run("install-skill.cs", "--target", a, "--target", Path.Combine(temp, "skills-c"), "--uninstall");
         Check("uninstall removes ours, refuses a foreign folder", r.Code == 1 && !Directory.Exists(Path.Combine(a, "2sxc-docs")) && Directory.Exists(other), r.Out);
     }

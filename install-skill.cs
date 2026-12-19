@@ -20,6 +20,8 @@ const string SkillName = "2sxc-docs";
 var scriptDir = AppContext.GetData("EntryPointFileDirectoryPath") as string ?? Environment.CurrentDirectory;
 var check = args.Contains("--check");
 var uninstall = args.Contains("--uninstall");
+if (check && uninstall) { Console.Error.WriteLine("Use --check or --uninstall, not both."); return 2; }
+if (args.Length > 0 && args[^1] == "--target") { Console.Error.WriteLine("--target needs a folder."); return 2; }
 
 var source = Path.Combine(scriptDir, "skill", SkillName);
 if (!File.Exists(Path.Combine(source, "SKILL.md"))) { Console.Error.WriteLine($"Skill template not found: {source}"); return 2; }
@@ -59,16 +61,16 @@ foreach (var skills in targets)
     if (uninstall)
     {
         if (!Directory.Exists(dest)) { Report(dest, "not installed"); continue; }
-        // Only delete a folder that holds this skill.
-        var md = Path.Combine(dest, "SKILL.md");
-        if (!File.Exists(md) || !File.ReadAllText(md).Contains($"name: {SkillName}"))
-        { Report(dest, "skipped (not this skill)"); problems++; continue; }
+        if (!IsOurs(dest)) { Report(dest, "skipped (not this skill)"); problems++; continue; }
         Directory.Delete(dest, recursive: true);
         Report(dest, "removed");
         continue;
     }
 
     var existed = Directory.Exists(dest);
+    // Never overwrite or clean a folder that holds some other skill.
+    if (existed && Directory.EnumerateFileSystemEntries(dest).Any() && !IsOurs(dest))
+    { Report(dest, "skipped (not this skill)"); problems++; continue; }
     var changed = new List<string>();
     foreach (var (rel, text) in files)
     {
@@ -101,5 +103,11 @@ if (!check && !uninstall)
     Console.WriteLine("Start a new agent session to pick up changes. Claude Code also needs read permission for the docs folder (README-USAGE.md, step 4).");
 }
 return problems == 0 ? 0 : 1;
+
+bool IsOurs(string dest)
+{
+    var md = Path.Combine(dest, "SKILL.md");
+    return File.Exists(md) && File.ReadAllText(md).Contains($"name: {SkillName}");
+}
 
 static void Report(string dest, string state) => Console.WriteLine($"{state,-10} {dest.Replace('\\', '/')}");

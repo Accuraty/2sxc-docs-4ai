@@ -47,11 +47,14 @@ if (src.Missing.Count > 0)
 }
 
 var text = Summary.Render(src, relApp, Path.GetFileName(appRoot));
-var current = File.Exists(outFile) ? File.ReadAllText(outFile) : null;
+// Compared as bytes: "current" means a rewrite would produce exactly this file (UTF-8, no BOM, LF).
+var bytes = new UTF8Encoding(false).GetBytes(text);
+var current = File.Exists(outFile) ? File.ReadAllBytes(outFile) : null;
+var isCurrent = current is not null && current.AsSpan().SequenceEqual(bytes);
 
 if (check)
 {
-    if (current == text) { Console.Error.WriteLine("STATUS 0: summary is current. Read it."); return 0; }
+    if (isCurrent) { Console.Error.WriteLine("STATUS 0: summary is current. Read it."); return 0; }
     if (src.RefreshIssues.Count > 0)
     {
         Console.Error.WriteLine("STATUS 21: the summary is " + (current is null ? "missing" : "out of date") + " and the app refresh looks incomplete or out of order:");
@@ -65,8 +68,8 @@ if (check)
 
 foreach (var i in src.RefreshIssues) Console.Error.WriteLine("WARNING: " + i);
 Directory.CreateDirectory(Path.GetDirectoryName(outFile)!);
-if (current == text) Console.Error.WriteLine("Unchanged.");
-else { File.WriteAllText(outFile, text, new UTF8Encoding(false)); Console.Error.WriteLine($"Written (~{text.Length / 4:N0} tokens)."); }
+if (isCurrent) Console.Error.WriteLine("Unchanged.");
+else { File.WriteAllBytes(outFile, bytes); Console.Error.WriteLine($"Written (~{text.Length / 4:N0} tokens)."); }
 if (text.Length / 4 > Summary.TokenBudget) Console.Error.WriteLine($"Note: over the ~{Summary.TokenBudget:N0} token target.");
 Console.WriteLine(outFile);
 return 0;
@@ -303,7 +306,7 @@ class AppSources
         {
             if (!LastRun.TryGetValue(kind, out var run)) RefreshIssues.Add($"AppCode/code-generator.log has no run for {label} 'Generate Code'.");
             else if (ExportDate is { } ed && ed < run.When)
-                RefreshIssues.Add($"App-State was saved ({ed:yyyy-MM-dd HH:mm}) before the last {label} 'Generate Code' ({run.When:yyyy-MM-dd HH:mm}); 'Save State' must come last.");
+                RefreshIssues.Add(FormattableString.Invariant($"App-State was saved ({ed:yyyy-MM-dd HH:mm}) before the last {label} 'Generate Code' ({run.When:yyyy-MM-dd HH:mm}); 'Save State' must come last."));
         }
         // The Web API generator does not write to code-generator.log; only its file shows it ran.
         if (!BaseClasses.Any(b => Kind(b.Generator) == "webapi"))
@@ -330,7 +333,7 @@ static class Summary
         L($"- Folder: `{(relApp == "" ? "." : relApp)}`{platform}");
         L($"- 2sxc {s.ModuleVersion}; App-State saved {(s.ExportDate is { } ed ? ed.ToString("yyyy-MM-dd HH:mm zzz", CultureInfo.InvariantCulture) : "unknown")}");
         var runs = s.LastRun.Values.Where(r => r.Kind is "data" or "views").OrderBy(r => r.Kind, StringComparer.Ordinal)
-            .Select(r => $"{r.Kind} {r.When:yyyy-MM-dd HH:mm} ({r.Generator} v{r.Version})");
+            .Select(r => FormattableString.Invariant($"{r.Kind} {r.When:yyyy-MM-dd HH:mm} ({r.Generator} v{r.Version})"));
         L($"- Copilot generated: {string.Join("; ", runs.DefaultIfEmpty("no runs logged"))}");
         if (s.Editions.Count > 0) L($"- Editions: {string.Join(", ", s.Editions)}");
         foreach (var i in s.RefreshIssues) L($"- WARNING: {i}");
