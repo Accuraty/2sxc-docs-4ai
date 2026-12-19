@@ -111,12 +111,14 @@ bool IsOurs(string dest)
     if (!File.Exists(md)) return false;
     var lines = File.ReadAllText(md).ReplaceLineEndings("\n").Split('\n');
     if (lines[0].Trim() != "---") return false;
+    var names = new List<string>();
     foreach (var line in lines.Skip(1))
     {
-        if (line.Trim() == "---") return false; // end of front matter, no match
-        if (System.Text.RegularExpressions.Regex.IsMatch(line, $@"^name:\s*{SkillName}\s*$")) return true;
+        // Ours only if the front matter is closed and its one `name:` is exactly ours.
+        if (line.Trim() == "---") return names.Count == 1 && names[0] == SkillName;
+        if (System.Text.RegularExpressions.Regex.Match(line, @"^name:\s*(.*?)\s*$") is { Success: true } n) names.Add(n.Groups[1].Value);
     }
-    return false;
+    return false; // never closed
 }
 
 static void Report(string dest, string state) => Console.WriteLine($"{state,-10} {dest.Replace('\\', '/')}");
