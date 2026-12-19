@@ -1,6 +1,6 @@
 # 2sxc-docs-4ai
 
-**Version 0.10.0** · [Usage guide](README-USAGE.md) · [Release notes](RELEASE-NOTES.md) · [MIT License](LICENSE) · Hosted copy: <https://2sxc-docs.accu4.ai>
+**Version 0.9.1** · [Usage guide](README-USAGE.md) · [Release notes](RELEASE-NOTES.md) · [MIT License](LICENSE) · Hosted copy: <https://2sxc-docs.accu4.ai>
 
 Builds a pruned Markdown copy of the [2sxc docs](https://github.com/2sic/2sxc-docs) that AI agents can use cheaply. It keeps the 2sxc v20+ guides and the C#/JS API reference, and drops legacy content. Re-run it whenever the upstream docs change.
 
@@ -102,5 +102,5 @@ Bugs and ideas are welcome as [GitHub issues](https://github.com/Accuraty/2sxc-d
 ## Credits
 
 - The documentation content is by [2sic](https://github.com/2sic) and the 2sxc community, from [2sic/2sxc-docs](https://github.com/2sic/2sxc-docs).
-- Built with **Claude Opus 5.5** (Anthropic) in Claude Code. Version 0.10.0 was reviewed by **GPT 6.3 Astra** (OpenAI) in Codex. The prompts for each version are in the [release notes](RELEASE-NOTES.md).
+- Built with **Claude Opus 5.5** (Anthropic) in Claude Code. Version 0.9.1 was reviewed by **GPT 6.3 Astra** (OpenAI) in Codex. The prompts for each version are in the [release notes](RELEASE-NOTES.md).
 - Maintained by [Accuraty](https://github.com/Accuraty).

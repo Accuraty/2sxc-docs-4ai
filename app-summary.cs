@@ -74,7 +74,7 @@ if (text.Length / 4 > Summary.TokenBudget) Console.Error.WriteLine($"Note: over 
 Console.WriteLine(outFile);
 return 0;
 
-static class Tool { public const string Version = "0.10.0"; }
+static class Tool { public const string Version = "0.9.1"; }
 
 static class Paths
 {

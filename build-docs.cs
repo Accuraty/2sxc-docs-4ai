@@ -100,7 +100,7 @@ return 0;
 static class Tool
 {
     // SemVer. Bump with each release and add an entry to RELEASE-NOTES.md.
-    public const string Version = "0.10.0";
+    public const string Version = "0.9.1";
 }
 
 class Config

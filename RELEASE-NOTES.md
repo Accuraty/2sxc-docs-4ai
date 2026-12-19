@@ -2,7 +2,7 @@
 
 This project uses [Semantic Versioning](https://semver.org). The version is set in `build-docs.cs` and `app-summary.cs` (`Tool.Version`) and written to each build's `manifest.json` and `INDEX.md`, and to each app summary.
 
-## 0.10.0 (2026-12-19)
+## 0.9.1 (2026-12-19)
 
 The skill now works in Codex as well as Claude Code, and it knows about *your* app, not only 2sxc in general ([#1](https://github.com/Accuraty/2sxc-docs-4ai/issues/1)).
 

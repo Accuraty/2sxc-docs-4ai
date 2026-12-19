@@ -118,7 +118,7 @@ dotnet run build-docs.cs
 dotnet run install-skill.cs
 ```
 
-The last line updates the installed skill for Claude Code and Codex. Then start new agent sessions. Check the release notes for any new settings, such as the Step 4 rules added in 0.10.0.
+The last line updates the installed skill for Claude Code and Codex. Then start new agent sessions. Check the release notes for any new settings, such as the Step 4 rules added in 0.9.1.
 
 Coming from **0.9.0**, where you copied the skill by hand: `install-skill.cs` replaces that copy (it reports `updated`), adds Codex, and adds the `references/` file. Also add the two `dotnet run` rules from Step 4.
 
